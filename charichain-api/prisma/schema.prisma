@@ -1,0 +1,85 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           Int       @id @default(autoincrement())
+  name         String
+  email        String    @unique
+  passwordHash String
+  role         Role      @default(USER)
+  createdAt    DateTime  @default(now())
+
+  campaigns Campaign[]
+  donations Donation[]
+}
+
+model Campaign {
+  id              Int            @id @default(autoincrement())
+  title           String
+  description     String
+  imageUrl        String?
+  goalAmount      Int
+  collectedAmount Int            @default(0)
+  status          CampaignStatus @default(ACTIVE)
+  ownerId         Int
+  owner           User           @relation(fields: [ownerId], references: [id])
+  createdAt       DateTime       @default(now())
+
+  donations Donation[]
+}
+
+model Donation {
+  id         Int @id @default(autoincrement())
+  userId     Int
+  campaignId Int
+  amount     Int
+
+  // Data donor (opsional)
+  donorName  String?
+  donorEmail String?
+
+  // Midtrans
+  orderId       String?       @unique
+  paymentMethod String        @default("QRIS")
+  paymentStatus PaymentStatus @default(PENDING)
+  paymentTxId   String?
+  redirectUrl   String?
+  qrisUrl       String?
+
+  // Blockchain (opsional)
+  chainTxHash   String?
+  chainNetwork  String?   // contoh: "polygon-amoy"
+  chainRecordId Int?      // id record onchain (optional)
+
+  createdAt DateTime @default(now())
+
+  // Relations
+  user     User     @relation(fields: [userId], references: [id])
+  campaign Campaign @relation(fields: [campaignId], references: [id])
+
+  @@index([userId])
+  @@index([campaignId])
+}
+
+enum Role {
+  USER
+  ADMIN
+}
+
+enum CampaignStatus {
+  ACTIVE
+  COMPLETED
+  ARCHIVED
+}
+
+enum PaymentStatus {
+  PENDING
+  SETTLEMENT
+  FAILED
+}

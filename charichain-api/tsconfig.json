@@ -1,0 +1,28 @@
+{
+  "compilerOptions": {
+    /* === Output === */
+    "outDir": "dist",
+    "sourceMap": true,
+
+    /* === Target Environment === */
+    "target": "ES2020",
+    "module": "CommonJS",
+    "moduleResolution": "node",
+
+    /* === Compatibility === */
+    "esModuleInterop": true,
+    "resolveJsonModule": true,
+    "skipLibCheck": true,
+    "allowSyntheticDefaultImports": true,
+
+    /* === Type Checking === */
+    "strict": true,
+    "forceConsistentCasingInFileNames": true,
+
+    /* === Type Roots === */
+    "baseUrl": "./src",
+    "typeRoots": ["./src/types", "./node_modules/@types"]
+  },
+  "include": ["src", "src/types"],
+  "exclude": ["node_modules", "dist"]
+}
